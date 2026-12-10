@@ -77,13 +77,15 @@ export function createWhatIfCard({ map, notice, render }) {
   }
 
   async function lay(line, button) {
+    // 한 노선을 재는 동안은 다른 노선을 깔지 않는다 (먼저 끝난 쪽이 창을 닫으면 다른 쪽이 엉뚱한 때 깔렸다)
+    if (measuring) return;
     const plan = whatIfPlan(line);
     // 공사비를 낼 수 없으면 재기 전에 알린다 (빚 한도까지는 낼 수 있다. 샌드박스는 늘 된다)
     if (!canAfford(plan.cost)) {
       notice(shortfall(plan.cost), 'bad');
       return;
     }
-    button.disabled = true;
+    for (const other of list.querySelectorAll('.whatif-apply')) other.disabled = true;
     button.textContent = '역 주변 재는 중…';
     measuring = true;
     let measured;
@@ -101,8 +103,8 @@ export function createWhatIfCard({ map, notice, render }) {
         ]),
       );
     } catch (error) {
-      button.disabled = false;
-      button.textContent = '계획으로 깔기';
+      // 카드를 처음 모양으로 다시 만든다 (버튼들을 다시 누를 수 있게)
+      list.replaceChildren(...lines.map(card));
       notice(`역 주변 건물을 재지 못했어요: ${error.message}`, 'bad');
       return;
     } finally {

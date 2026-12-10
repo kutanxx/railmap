@@ -4,9 +4,10 @@ import { stationIdAt, updateCatchment } from '../map/stationLayers.js';
 import { trackIdAt } from '../map/trackLayers.js';
 import { trainIdAt } from '../map/trainLayers.js';
 import { estimatePopulation, zoomedInEnough } from '../map/population.js';
+import { measureStation } from '../map/buildingTiles.js';
 import { nearbyPlaceName } from '../map/placeNames.js';
 import { mapDataLoaded } from '../map/mapFeatures.js';
-import { getState, findStation, undo, redo } from '../game/state.js';
+import { getState, findStation, findTrack, undo, redo } from '../game/state.js';
 import { addStation, trackSplitPoint, routesThroughTrack } from '../game/build.js';
 import { sharedPopulations } from '../game/catchment.js';
 import { intercityLinks } from '../game/intercity.js';
@@ -49,7 +50,7 @@ export function bindMapInput(ctx) {
     isTimelapseOpen,
     trainFollow,
   } = ctx;
-  const { trackTool, routeTool, cursorTip, shortfall, costNote, notice, showDraftProfile, cancelDrags } = ctx;
+  const { trackTool, routeTool, cursorTip, shortfall, costNote, notice, showDraftProfile, cancelDrags, isDragging } = ctx;
 
   // 화면의 한 점에 있는 역 id. 방금 지운 역이 지도에 잠깐 남아 보일 수 있어서, 상태에 있는 역만 인정한다
   const stationAt = (point) => {
@@ -136,9 +137,36 @@ ${nextLine}` : first, note?.tone ?? 'info');
     if (ui.tool === 'station') updateCatchment(map, null);
   }
 
+  // 역을 놓는 중인지 (주변 건물을 지도 조각으로 재는 동안 한 번 더 눌러 역이 두 개 생기지 않게)
+  let placing = false;
+
+  // [역 놓기]: 누른 자리에 역을 짓는다. 주변 인구는 반경 원이 화면 밖으로 나가면 지도 조각을 받아서 잰다 (buildingTiles.js)
+  async function placeStation(point, coord) {
+    // 선로 위에 놓으면 선로에 맞춘 자리에 짓고 그 선로를 나눈다 (사이 역)
+    const spot = stationSpot(point, coord);
+    // 이름은 가까운 지명에서 (다른 역이 쓰는 이름은 피한다). 고속철도역과 이어지는 자리면 그 역 이름 (서울역 옆은 "서울역")
+    const usedNames = new Set(getState().stations.map((station) => station.name));
+    const hub = intercityLinks([...getState().stations, { id: NEW_STATION, coord: spot.coord }]).find(
+      ({ stationId }) => stationId === NEW_STATION,
+    )?.hub;
+    const name = hub && !usedNames.has(hub.name) ? hub.name : nearbyPlaceName(map, spot.coord, usedNames);
+    placing = true;
+    const measured = await measureStation(map, spot.coord);
+    placing = false;
+    // 재는 사이 되돌리기 등으로 나눌 선로가 없어졌으면 그냥 빈 땅에 짓는다
+    const trackId = spot.trackId && findTrack(spot.trackId) ? spot.trackId : null;
+    const station = addStation(spot.coord, measured, name, trackId);
+    if (station) {
+      select({ type: 'station', id: station.id });
+      playSound('station');
+    } else showCallout(map, coord, shortfall(stationCost()), 'bad');
+    render();
+    if (ui.selected) keepAboveSheet(spot.coord);
+  }
+
   map.on('click', (event) => {
     // 노선망이 자란 모습을 다시 보는 동안은 지도를 눌러도 게임 도구가 움직이지 않는다 (timelapse.js)
-    if (isTimelapseOpen()) return;
+    if (isTimelapseOpen() || placing) return;
     const coord = event.lngLat.toArray();
     const stationId = stationAt(event.point);
 
@@ -175,20 +203,8 @@ ${nextLine}` : first, note?.tone ?? 'info');
         showCallout(map, coord, '지도를 불러오는 중이에요. 잠시 뒤에 놓아 주세요', 'bad');
         return;
       }
-      // 선로 위에 놓으면 선로에 맞춘 자리에 짓고 그 선로를 나눈다 (사이 역)
-      const spot = stationSpot(event.point, coord);
-      // 이름은 가까운 지명에서 (다른 역이 쓰는 이름은 피한다). 고속철도역과 이어지는 자리면 그 역 이름 (서울역 옆은 "서울역")
-      const usedNames = new Set(getState().stations.map((station) => station.name));
-      const hub = intercityLinks([...getState().stations, { id: NEW_STATION, coord: spot.coord }]).find(
-        ({ stationId }) => stationId === NEW_STATION,
-      )?.hub;
-      const name = hub && !usedNames.has(hub.name) ? hub.name : nearbyPlaceName(map, spot.coord, usedNames);
-      const station = addStation(spot.coord, estimatePopulation(map, spot.coord), name, spot.trackId);
-      if (station) {
-        select({ type: 'station', id: station.id });
-        playSound('station');
-      }
-      else showCallout(map, coord, shortfall(stationCost()), 'bad');
+      placeStation(event.point, coord);
+      return;
     } else {
       // 열차를 누르면 그 열차를 따라간다 (trainFollow.js). 아니면 선로를 고른다
       const trainId = trainIdAt(map, event.point);
@@ -266,9 +282,18 @@ ${nextLine}` : first, note?.tone ?? 'info');
 
   // Esc·오른쪽 클릭: 그리던 것 취소 (그리는 중이 아니면 역 끼워넣기 끝, 그다음 선택 해제)
   function cancelWork() {
-    if (trackTool.isDrawing()) trackTool.cancel();
-    else if (routeTool.isDrawing()) routeTool.cancel();
-    else if (ui.insertingInto) {
+    // 역·경유점을 끄는 중이면 끌기만 그만둔다 (마우스를 놓아도 옮겨지지 않게)
+    if (isDragging()) {
+      cancelDrags();
+      render();
+    } else if (trackTool.isDrawing()) {
+      trackTool.cancel();
+      // 종단면도의 "새 선로 (그리는 중)"을 고른 것의 종단면도로 되돌린다
+      render();
+    } else if (routeTool.isDrawing()) {
+      routeTool.cancel();
+      render();
+    } else if (ui.insertingInto) {
       ui.insertingInto = null;
       ui.routeMessage = '';
       render();
@@ -325,8 +350,14 @@ ${nextLine}` : first, note?.tone ?? 'info');
     if (typingIn(event.target) || dialogOpen()) return;
 
     const command = event.ctrlKey || event.metaKey;
-    // 글자 단축키는 자판 자리(event.code)로 읽는다: 한글 입력 상태에서도 C·T·H…가 그대로 먹게
-    const letter = event.code.startsWith('Key') ? event.code.slice(3).toLowerCase() : event.key.toLowerCase();
+    // 글자 단축키는 찍힌 글자(event.key)로 읽는다 (독일·프랑스 자판처럼 Z·Y·M 자리가 다른 자판에서도 Ctrl+Z가 되돌리기).
+    // 한글 입력 상태라 영문 글자가 오지 않으면 자판 자리(event.code)로 읽는다: C·T·H…가 그대로 먹게
+    const key = event.key.length === 1 ? event.key.toLowerCase() : '';
+    const letter = /^[a-z]$/.test(key)
+      ? key
+      : event.code.startsWith('Key')
+        ? event.code.slice(3).toLowerCase()
+        : event.key.toLowerCase();
     // 노선도를 보는 동안에는 D·Esc(닫기)만 받는다 (보이지 않는 지도에서 무언가 바뀌지 않게. 되돌리기도 막는다)
     if (diagram.isOpen()) {
       if (!command && (event.key === 'Escape' || letter === 'd')) diagram.close();

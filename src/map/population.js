@@ -26,6 +26,21 @@ const CIRCLE_STEPS = 32;
 // 가상 지도는 자료 전체를 들고 있어서 확대 정도와 상관없이 늘 같은 인구가 나온다
 export const zoomedInEnough = (map) => isVirtualMap() || map.getZoom() >= STATION_MIN_ZOOM;
 
+// coord 둘레 반경 원(을 덮는 네모)이 지도 화면 안에 다 들어오는지.
+// 화면의 건물은 지금 보이는 지도 조각에서만 읽으므로, 원이 화면 밖으로 나가면 그 바깥 건물을 세지 못한다 (buildingTiles.js의 measureStation)
+export function circleInView(map, [lng, lat]) {
+  const reachLat = POPULATION_RADIUS_M / METERS_PER_DEGREE_LAT;
+  const reachLng = POPULATION_RADIUS_M / metersPerDegreeLng(lat);
+  const { clientWidth: width, clientHeight: height } = map.getContainer();
+  return [
+    [lng - reachLng, lat + reachLat],
+    [lng + reachLng, lat - reachLat],
+  ].every((corner) => {
+    const { x, y } = map.project(corner);
+    return x >= 0 && y >= 0 && x <= width && y <= height;
+  });
+}
+
 // 결과: { population, builtArea: 건물 면적(㎡), cells: [[경도, 위도, 면적㎡], …] }
 // 건물 데이터가 없으면 builtArea = null, cells = null, 인구는 기본값
 export function estimatePopulation(map, coord) {

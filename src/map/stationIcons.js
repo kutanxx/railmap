@@ -2,7 +2,7 @@
 // 지나는 노선마다 노선 색 원 하나씩을 노선 번호 순서로 맞붙이고, 흰 띠와 남색 테두리 하나로 감싼다.
 // 노선 색 조합마다 그림을 한 번만 만들어 지도에 등록한다 (매 프레임 다시 그리지 않는다).
 // 그림은 줌 15 바로 아래 크기로 만들고, 더 멀리서는 줄여서 보여준다 (stationLayers.js의 icon-size).
-import { STATION_CAPSULE } from '../config.js';
+import { STATION_CAPSULE, CAPSULE_IMAGE_KEEP_MS } from '../config.js';
 
 const SELECTED = '#F2C230';
 // 캡슐 테두리 색: 보통 남색, 관제실 모드면 밝은 회색 (map/theme.js가 바꾼다)
@@ -18,10 +18,48 @@ function capsuleImageName(colors, selected) {
 }
 
 // 아직 없는 조합이면 그림을 만들어 지도에 등록한다
+// stationLayers.js의 updateStations가 역 목록 전체를 그릴 때마다 모든 환승역에 대해 한 번에 부른다
 export function ensureCapsuleImage(map, colors, selected) {
   const name = capsuleImageName(colors, selected);
   if (!map.hasImage(name)) map.addImage(name, drawCapsule(colors, selected), { pixelRatio: SCALE });
+  noteUse(map, name);
   return name;
+}
+
+// 안 쓰는 캡슐 그림 지우기. 테두리 색(관제실)·노선 색·노선 번호 순서가 바뀌면 그림 이름이 달라져서,
+// 지우지 않으면 옛 그림이 지도에 끝없이 쌓였다.
+// 한 번 그릴 때(updateStations 한 번) 부른 이름들을 모아 두고, 그 그리기가 끝나면(바로 뒤 마이크로태스크) 견준다:
+// 이번에 쓰지 않은 그림은 "안 쓰기 시작한 때"를 적고, 그 뒤 CAPSULE_IMAGE_KEEP_MS 넘게 계속 안 쓰였으면 지운다
+// (지도가 새 역 자료를 받아 다시 그리기 전까지는 옛 그림을 쓸 수 있어서 바로 지우지 않는다)
+const registries = new WeakMap(); // 지도 → { unusedSince: Map(그림 이름 → 안 쓰기 시작한 때 | null), pass: Set, sweeping }
+
+function noteUse(map, name) {
+  let registry = registries.get(map);
+  if (!registry) {
+    registry = { unusedSince: new Map(), pass: new Set(), sweeping: false };
+    registries.set(map, registry);
+  }
+  registry.unusedSince.set(name, null);
+  registry.pass.add(name);
+  if (!registry.sweeping) {
+    registry.sweeping = true;
+    queueMicrotask(() => sweepUnused(map, registry));
+  }
+}
+
+function sweepUnused(map, registry) {
+  const now = performance.now();
+  for (const [name, since] of registry.unusedSince) {
+    if (registry.pass.has(name)) continue;
+    if (since === null) {
+      registry.unusedSince.set(name, now);
+    } else if (now - since >= CAPSULE_IMAGE_KEEP_MS) {
+      if (map.hasImage(name)) map.removeImage(name);
+      registry.unusedSince.delete(name);
+    }
+  }
+  registry.pass.clear();
+  registry.sweeping = false;
 }
 
 function drawCapsule(colors, selected) {

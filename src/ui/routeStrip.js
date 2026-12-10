@@ -17,7 +17,8 @@ export function createRouteStrip(element, { onUnfold, onSelect }) {
     element.hidden = !routes;
     if (!routes) return;
     // 노선이 바뀌었을 때만 배지를 다시 만든다
-    const key = routes.map((route) => `${route.id}${route.color}${route.name}`).join(',');
+    // 노선 종류(광역급행은 네모 배지)도 넣는다: 종류만 바꿔도 배지 모양을 다시 그리게
+    const key = routes.map((route) => `${route.id}${route.color}${route.name}${route.express ? 'x' : ''}`).join(',');
     if (key === shownKey) return;
     shownKey = key;
     list.replaceChildren(

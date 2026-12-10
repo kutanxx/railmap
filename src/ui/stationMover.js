@@ -2,7 +2,8 @@
 // 마우스와 손가락(한 손가락으로 누른 채 움직이기) 모두 같다.
 // 끄는 동안 이어진 선로가 따라오고, 마우스 옆에 이전 비용을 보여준다. 놓으면 새 자리의 주변 인구를 다시 잰다.
 import { stationIdAt } from '../map/stationLayers.js';
-import { estimatePopulation, zoomedInEnough } from '../map/population.js';
+import { zoomedInEnough } from '../map/population.js';
+import { measureStation } from '../map/buildingTiles.js';
 import { moveStationCost, moveStation } from '../game/build.js';
 import { findStation } from '../game/state.js';
 import { showCallout } from './callouts.js';
@@ -26,6 +27,8 @@ export function createStationMover({ map, ui, render, cursorTip, shortfall, cost
 
   // 고른 역을 누르면 끌기 시작 (event: 지도의 마우스·손가락 이벤트)
   function start(event) {
+    // 왼쪽 버튼(또는 손가락)만 끈다. 오른쪽·가운데 버튼으로 끌면 지도를 돌린다
+    if (event.originalEvent?.button > 0) return;
     if (ui.tool !== 'select' || ui.selected?.type !== 'station') return;
     const id = stationIdAt(map, event.point);
     if (id !== ui.selected.id) return;
@@ -79,10 +82,21 @@ export function createStationMover({ map, ui, render, cursorTip, shortfall, cost
     ui.stationPreview = null;
     cursorTip.hide();
     if (moved && coord && findStation(id)) {
-      // 새 자리의 주변 인구를 다시 잰다 (지도 데이터는 지금 화면에 불러온 것)
-      if (!moveStation(id, coord, estimatePopulation(map, coord))) {
-        showCallout(map, coord, shortfall(moveStationCost(id, coord).cost), 'bad');
-      }
+      moveTo(id, coord);
+      return;
+    }
+    render();
+  }
+
+  // 새 자리의 주변 인구를 다시 재서 옮긴다 (반경 원이 화면 밖으로 나가면 지도 조각을 받아서, buildingTiles.js).
+  // 재는 동안 옮길 자리에 역을 그대로 보여준다
+  async function moveTo(id, coord) {
+    ui.stationPreview = { id, coord };
+    const measured = await measureStation(map, coord);
+    ui.stationPreview = null;
+    // 재는 사이 되돌리기·지우기로 역이 없어졌으면 그만둔다
+    if (findStation(id) && !moveStation(id, coord, measured)) {
+      showCallout(map, coord, shortfall(moveStationCost(id, coord).cost), 'bad');
     }
     render();
   }
@@ -112,5 +126,5 @@ export function createStationMover({ map, ui, render, cursorTip, shortfall, cost
     render();
   }
 
-  return { cancel };
+  return { cancel, isDragging: () => drag !== null };
 }

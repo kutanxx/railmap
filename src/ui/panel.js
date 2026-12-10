@@ -212,7 +212,7 @@ export function createPanel(
     // 자세히: 인구를 어떻게 셌는지. 건물 면적으로 추정했으면 면적을, 못 쟀으면 기본값이라고 알려준다
     // 이웃 역과 나눠서 (1% 넘게) 줄었으면 나누기 전 인구도 함께 보여준다
     const source =
-      nextStation.builtArea === null
+      nextStation.builtArea == null
         ? '주변 인구는 기본값이에요 (건물을 재지 못했어요)'
         : `주변 인구는 반경 안 건물 ${(nextStation.builtArea / 10000).toFixed(1)}만 ㎡로 셌어요`;
     const shared =

@@ -48,6 +48,8 @@ export function createTrackEditor({ map, ui, render, renderTracks, cursorTip, sh
 
   // 손잡이를 누르면 끌기 시작 (event: 지도의 마우스·손가락 이벤트)
   function start(event) {
+    // 왼쪽 버튼(또는 손가락)만 끈다. 오른쪽·가운데 버튼으로 끌면 지도를 돌린다
+    if (event.originalEvent?.button > 0) return;
     const track = editableTrack();
     if (!track) return;
     const handle = handleAt(map, event.point);
@@ -123,6 +125,9 @@ export function createTrackEditor({ map, ui, render, renderTracks, cursorTip, sh
     drag = null;
     ui.trackPreview = null;
     cursorTip.hide();
+    map.getCanvas().style.cursor = '';
+    // 끌던 미리보기 선을 원래 모양으로 되돌려 그린다
+    renderTracks();
     render();
   }
 
@@ -169,5 +174,5 @@ export function createTrackEditor({ map, ui, render, renderTracks, cursorTip, sh
     finish(lastCoord);
   });
 
-  return { showHandles, cancel };
+  return { showHandles, cancel, isDragging: () => drag !== null };
 }

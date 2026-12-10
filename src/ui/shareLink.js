@@ -11,7 +11,8 @@ import { SHARE_LONG_LINK_CHARS } from '../config.js';
 export function copyShareLink(notice) {
   shareLink()
     .then((link) =>
-      navigator.clipboard.writeText(link).then(
+      // 복사 기능은 https 주소에서만 있다 (같은 와이파이의 휴대폰으로 http 주소를 열면 없다). 없으면 링크 칸 창을 띄운다
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject(new Error('no clipboard'))).then(
         () =>
           link.length > SHARE_LONG_LINK_CHARS
             ? notice(`공유 링크를 복사했어요. 다만 ${longLinkText(link)}`, 'warn')

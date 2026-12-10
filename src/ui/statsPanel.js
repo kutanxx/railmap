@@ -119,6 +119,8 @@ function createChart(chart, records) {
         'stroke-linecap': 'round',
       }),
     );
+    // 한 달치만 있으면 선이 그려지지 않으므로 그 달에 점을 찍는다
+    if (values.length === 1) svg.append(svgElement('circle', { cx: x(0), cy: y(values[0]), r: 3, fill: cssColor('navy') }));
   }
 
   // 마우스를 올린 달: 세로선과 점, 제목 줄 숫자

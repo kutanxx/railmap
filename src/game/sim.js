@@ -5,7 +5,7 @@
 // 매 프레임 불리므로 계산을 가볍게 유지한다 (노선 모양과 구간별 달리는 모습은 미리 계산해 둔다).
 import { distance } from '@turf/turf';
 import { getState, routeCoords, routeTracks, trackLengthKm, settleMonth } from './state.js';
-import { getEconomy } from './demand.js';
+import { getEconomy, economyIsCurrent } from './demand.js';
 import { buildRun } from './running.js';
 import { STATION_DWELL_SECONDS, TIME_SCALE, SECONDS_PER_MONTH } from '../config.js';
 import { trainSpec, isExpress } from './routeKinds.js';
@@ -76,6 +76,9 @@ export function stepSimulation(seconds) {
 
   state.monthProgress += seconds / SECONDS_PER_MONTH;
   while (state.monthProgress >= 1) {
+    // 다른 게임을 막 불러와 승객 계산이 아직 끝나지 않았으면 숫자가 앞 게임 것이라 정산을 미룬다
+    // (달은 1을 넘긴 채 기다리다가, 새 숫자가 들어온 뒤 프레임에 정산한다)
+    if (!economyIsCurrent()) break;
     state.monthProgress -= 1;
     const { revenue, opex, dailyRiders } = getEconomy();
     settleMonth(revenue, opex, dailyRiders);

@@ -8,12 +8,13 @@
 import { getState } from './state.js';
 import { getRegion, isSandbox } from './region.js';
 import { terrainGrid } from './terrain.js';
-import { updateEconomy, setEconomy } from './demand.js';
+import { updateEconomy, setEconomy, currentNetworkNumber } from './demand.js';
 
 let worker = null;
 let busy = false; // 일꾼이 계산하는 중인지
 let current = null; // 지금 계산하는 요청의 onDone
 let waiting = null; // 계산하는 동안 들어온 마지막 요청의 onDone (중간 요청은 건너뛴다)
+let sentNumber = 0; // 지금 계산하는 철도망의 노선망 번호 (불러오기 전에 보낸 계산인지 알려고, demand.js)
 const sentCells = new Map(); // 역 id → 일꾼에게 마지막으로 보낸 건물 칸 배열
 
 // 게임을 시작할 때 한 번 부른다 (지도와 불러온 게임이 정해진 뒤)
@@ -30,7 +31,7 @@ export function startEconomyWorker() {
       send(next);
       return;
     }
-    setEconomy(data.economy);
+    setEconomy(data.economy, sentNumber);
     finish();
   };
   // 일꾼이 고장 나면 이유를 콘솔에 남기고, 그 뒤로는 화면에서 계산한다
@@ -61,6 +62,7 @@ export function requestEconomy(onDone) {
 function send(onDone) {
   busy = true;
   current = onDone;
+  sentNumber = currentNetworkNumber();
   const { stations, tracks, routes } = getState();
   const newCells = [];
   const list = stations.map(({ cells, ...station }) => {

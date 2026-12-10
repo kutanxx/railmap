@@ -11,6 +11,18 @@ export const BASE_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
 export const START_YEAR = 2026;
 export const START_MONTH = 3;
 
+// ── 지도 자료 읽기 (map/mapFeatures.js, map/water.js) ──
+// 교량 판정(물 위인지)에 쓰는 물 모양은 한 번 본 지도 조각 것을 계속 기억한다 (화면을 옮겨도 잊지 않게).
+// 이 줌보다 먼 지도 조각의 물은 기억하지 않는다 (너무 멀리서 본 조각은 물가가 뭉툭해서 땅을 물로 칠 수 있다)
+export const WATER_MEMORY_MIN_ZOOM = 10;
+// 기억해 두는 물 모양 점 수의 상한. 넘으면 가장 오래 안 본 지도 조각부터 잊는다 (도시 하나를 다 둘러봐도 넉넉한 양)
+export const WATER_MEMORY_MAX_POINTS = 400000;
+// 지도가 쉬지 않고 움직일 때(열차 따라가기) 지도 자료를 다시 읽는 간격 (밀리초).
+// 보통은 움직임이 멈추고 조용해지면 읽지만, 따라가는 동안은 멈추지 않아서 이만큼마다 한 번씩 읽는다
+export const MAP_SETTLE_MAX_WAIT_MS = 1000;
+// 열차를 따라가는 동안 역 이름 말풍선 자리를 다시 고르는 간격 (밀리초). 매 프레임 고르면 화면 배치를 계속 다시 재서 무겁다
+export const FOLLOW_LABEL_ARRANGE_MS = 250;
+
 // ── 역(승강장) 모양 ─────────────────────
 // 가까이 확대하면 역은 "승강장 띠 + 대합실"로 그려진다. 띠는 놓은 선로 모양을 따라 휜다
 // 승강장 띠의 실제 크기 (미터). 5~8호선 8량 승강장이 약 160m (2호선 10량은 약 200m)
@@ -34,6 +46,9 @@ export const STATION_CAPSULE_MIN_ZOOM = 11;
 // 캡슐 크기 (줌 15 바로 아래 기준 px): 노선 색 원 지름, 원 사이·둘레 흰 띠, 남색 테두리, 고른 역의 노란 테두리
 // 더 멀리서는 줄인다 (줌 13에서 0.75배, 줌 11에서 0.55배)
 export const STATION_CAPSULE = { circle: 14, band: 1.5, outline: 2, ring: 3 };
+// 더는 어느 역도 쓰지 않는 캡슐 그림을 지도에서 지우기까지 기다리는 시간 (밀리초). 관제실을 켜고 끄거나 노선 색을 바꿀 때마다
+// 그림이 끝없이 쌓이지 않게 지운다. 바로 지우지 않는 것은 지도가 아직 옛 그림으로 그리는 중일 수 있어서
+export const CAPSULE_IMAGE_KEEP_MS = 10000;
 
 // ── 역 출구 ────────────────────────────
 // 대합실 양옆으로 통로를 뻗어, 건물이 없는 가장 가까운 길가(보도)에 출구를 놓는다
@@ -119,6 +134,9 @@ export const STATS_SHOWN_MONTHS = 36;
 // ── 화면 배치 ────────────────────────────
 // 이보다 좁은 창은 휴대폰 배치: 오른쪽 패널이 아래에서 올라오는 판이 된다 (styles/mobile.css의 700px와 같은 값)
 export const NARROW_SCREEN_PX = 700;
+// 이보다 좁은 창에서는 [역 놓기]·[선로]로 짓는 동안 방금 지은 역·선로 카드를 열지 않는다
+// (오른쪽 카드가 다음에 누를 지도 자리를 가린다. 휴대폰 배치보다 넓은 작은 노트북 창도 포함)
+export const BUILD_CARD_HIDE_PX = 1000;
 // 역을 찾아가거나 알림·역 카드에서 그 역으로 갈 때 적어도 이만큼 확대한다 (역 모양이 실제 크기로 보이는 줌)
 export const FOCUS_ZOOM = 15;
 // 노선을 찾아갈 때 노선 둘레 여백 (화면 px)

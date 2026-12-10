@@ -166,12 +166,12 @@ export function arrangeStationLabels(map, exitCoords, area = null) {
 
   for (const { label, at, width, height } of visible) {
     let best = 0;
-    let bestScore = Infinity;
+    let bestScore = null;
     let bestCrowd = 0;
     let bestOff = false;
     PLACES.forEach((place, order) => {
       const box = shift(bubbleBox(place, width, height), at);
-      // 화면 가장자리·패널·화면 판 밑으로 들어가는 자리도 출구 하나를 덮는 것만큼 나쁘게 친다 (이름이 잘리거나 가려지지 않게)
+      // 화면 가장자리·패널·화면 판 밑으로 들어가는 자리 (이름이 잘리거나 가려진다)
       const offScreen =
         box.left < 0 ||
         box.top < 0 ||
@@ -179,10 +179,11 @@ export function arrangeStationLabels(map, exitCoords, area = null) {
         box.bottom > bottom ||
         covers.some((cover) => boxesOverlap(box, cover));
       const crowd = placed.filter((other) => boxesOverlap(box, other)).length;
-      const covered = exits.filter((exit) => boxNearPoint(box, exit, exitRadius)).length + (offScreen ? 1 : 0);
-      // 다른 말풍선과 겹치는 자리는 가장 나쁘다
-      const score = crowd * 10000 + covered * 100 + order;
-      if (score < bestScore) {
+      const covered = exits.filter((exit) => boxNearPoint(box, exit, exitRadius)).length;
+      // 나쁜 정도를 차례로 견준다: 다른 말풍선과 겹침 → 화면 밖·판 밑 → 덮는 출구 수 → 후보 순서.
+      // 화면 밖·판 밑은 출구를 몇 개 덮든 그보다 나쁘다 (예전에는 출구 하나와 같게 쳐서 고른 역 이름이 패널 밑으로 갔다)
+      const score = [crowd, offScreen ? 1 : 0, covered, order];
+      if (!bestScore || isBetter(score, bestScore)) {
         bestScore = score;
         best = order;
         bestCrowd = crowd;
@@ -226,6 +227,14 @@ function bubbleBox({ length, angle }, width, height) {
   if (Math.sin(radians) > 0.3) top = endY - OVERLAP;
   if (Math.sin(radians) < -0.3) top = endY + OVERLAP - height;
   return { left, top, right: left + width, bottom: top + height };
+}
+
+// 점수 [a, b, c, …]를 앞에서부터 견줘 더 작으면(덜 나쁘면) true
+function isBetter(score, other) {
+  for (let i = 0; i < score.length; i += 1) {
+    if (score[i] !== other[i]) return score[i] < other[i];
+  }
+  return false;
 }
 
 // 네모를 화면의 역 자리만큼 옮긴다

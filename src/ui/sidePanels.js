@@ -18,7 +18,7 @@ import { createRouteStrip } from './routeStrip.js';
 import { createRouteControls } from './routeControls.js';
 import { infoPanelView, routePanelView } from './views.js';
 import { shortfall } from './costText.js';
-import { NARROW_SCREEN_PX } from '../config.js';
+import { NARROW_SCREEN_PX, BUILD_CARD_HIDE_PX } from '../config.js';
 
 // 오른쪽 패널을 접었는지 기억하는 브라우저 저장 이름
 const PANEL_FOLDED_KEY = 'railmap-panel-folded';
@@ -118,8 +118,9 @@ export function createSidePanels({ ui, select, render, notice, routeTool, delete
     const drafting = ui.tool === 'route';
     const folded = ui.panelFolded || (ui.tool === 'track' && !ui.trackPanelOpen);
     // 좁은 화면에서 [역 놓기]·[선로]로 짓는 동안은 방금 지은 역·선로 카드를 열지 않는다
-    // (아래에서 올라오는 판이 다음에 누를 지도를 가린다. 이름은 지도에 보이고, 잘못 지었으면 [↶], 카드는 [선택]으로 눌러 본다)
-    const building = isNarrowScreen() && (ui.tool === 'station' || ui.tool === 'track');
+    // (휴대폰은 아래에서 올라오는 판이, 작은 노트북 창은 오른쪽 카드가 다음에 누를 지도를 가린다.
+    // 이름은 지도에 보이고, 잘못 지었으면 [↶], 카드는 [선택]으로 눌러 본다)
+    const building = window.innerWidth < BUILD_CARD_HIDE_PX && (ui.tool === 'station' || ui.tool === 'track');
     const card = drafting || building ? null : infoPanelView(ui.selected, shapes);
     let mode = null;
     if (drafting) mode = 'draft';

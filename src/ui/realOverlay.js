@@ -14,6 +14,7 @@ export function createRealOverlay({ map, ui, notice }) {
   const available = presetOf(getRegion().id) !== null;
   let preset = null; // 받은 실제 노선망 (게임 저장 모양)
   let drawnYear = null; // 마지막으로 그린 해 (꺼져 있으면 null)
+  let loading = null; // 받는 중인 실제 노선망 (Promise)
 
   function draw() {
     const { year } = getState();
@@ -27,19 +28,29 @@ export function createRealOverlay({ map, ui, notice }) {
     showReal(map, networkAtYear(preset, year).network);
   }
 
+  let presses = 0; // [실제 노선]을 누른 횟수 (받는 동안 여러 번 누르면 마지막 것만 알린다)
   async function toggle() {
     if (!available) return;
+    const press = ++presses;
     ui.real = !ui.real;
     update();
     if (ui.real && !preset) {
+      // 받는 중에 또 눌러도 한 번만 받는다 (여러 번 받으면 알림이 겹치고, 먼저 실패한 쪽이 버튼을 꺼 버렸다)
+      loading ??= loadPreset(getRegion().id).finally(() => {
+        loading = null;
+      });
       try {
-        preset = await loadPreset(getRegion().id);
+        preset = await loading;
       } catch (error) {
+        // 받는 사이에 또 눌렀으면 마지막으로 누른 쪽만 알린다
+        if (press !== presses) return;
         ui.real = false;
         update();
         notice(`실제 노선망 자료를 받지 못했어요: ${error.message}`, 'bad');
         return;
       }
+      // 받는 사이에 또 눌렀으면 마지막으로 누른 쪽만 그리고 알린다
+      if (press !== presses) return;
     }
     draw();
     if (ui.real) notice(`${getState().year}년까지 개통한 실제 노선망(대략)을 회색으로 겹쳤어요`);

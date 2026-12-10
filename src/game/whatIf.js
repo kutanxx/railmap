@@ -33,10 +33,18 @@ export function whatIfPlan(line) {
     return { ...stop, existing };
   });
   const newStations = stops.filter((stop) => !stop.existing).length;
-  const newTracks = stops
-    .slice(1)
-    .filter((stop, i) => !(stops[i].existing && stop.existing && findTrackBetween(stops[i].existing, stop.existing, { planned: true })))
-    .length;
+  // 새로 깔 선로 수는 applyWhatIf와 같은 규칙으로 센다: 이웃한 두 정류장이 같은 내 역이면 깔지 않고,
+  // 이미 선로(계획 포함)가 있거나 이 노선에서 앞서 깐 두 역 사이도 다시 깔지 않는다
+  const ids = stops.map((stop, i) => stop.existing ?? `new:${i}`);
+  const laid = new Set();
+  let newTracks = 0;
+  for (let i = 1; i < ids.length; i++) {
+    const [from, to] = [ids[i - 1], ids[i]];
+    const key = from < to ? `${from}|${to}` : `${to}|${from}`;
+    if (from === to || laid.has(key) || findTrackBetween(from, to, { planned: true })) continue;
+    laid.add(key);
+    newTracks += 1;
+  }
   return { stops, newStations, newTracks, cost: newStations * stationCost() };
 }
 

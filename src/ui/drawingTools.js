@@ -24,7 +24,11 @@ export function createDrawingTools({ map, select, render, notice, chooseTool, ro
   // 선로를 그리는 동안 화면 아래 막대: 길이·공사비와 [마지막 점 빼기][취소] (손가락으로도 쓸 수 있게, drawBar.js)
   const drawBar = createDrawBar({
     onUndoPoint: () => trackTool.undoWaypoint(),
-    onCancel: () => trackTool.cancel(),
+    // 취소한 뒤 다시 그린다 (종단면도의 "새 선로 (그리는 중)"이 남지 않게)
+    onCancel: () => {
+      trackTool.cancel();
+      render();
+    },
   });
   const trackTool = createTrackTool({
     curve: localStorage.getItem(CURVE_KEY) === '1',

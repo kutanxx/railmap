@@ -67,13 +67,33 @@ export function getEconomy() {
   return economy;
 }
 
-// 다른 곳(승객 계산 일꾼, economyJob.js)에서 계산한 결과를 넣는다
-export function setEconomy(value) {
+// 지금 숫자(economy)가 어느 노선망에서 나왔는지. 노선망을 통째로 바꾸면(불러오기·서랍에서 꺼내기·새로 시작) 번호를 올리고,
+// 그 뒤에 계산한 숫자가 들어오면 같아진다. 다르면 숫자가 앞 게임 것이라 매달 정산을 미룬다 (sim.js).
+// 게임 안에서 고칠 때는 번호가 그대로라, 계산이 끝날 때까지 바로 앞 숫자로 정산한다
+let networkNumber = 0;
+let economyNumber = 0;
+
+// 노선망을 통째로 바꿨다 (save.js의 loadData·resetGame)
+export function markNetworkReplaced() {
+  networkNumber += 1;
+}
+
+// 지금 노선망 번호 (일꾼에게 계산을 보낼 때 적어 둔다, economyJob.js)
+export const currentNetworkNumber = () => networkNumber;
+
+// 지금 숫자가 지금 노선망(통째로 바꾼 뒤의 것)에서 나왔는지
+export const economyIsCurrent = () => economyNumber === networkNumber;
+
+// 다른 곳(승객 계산 일꾼, economyJob.js)에서 계산한 결과를 넣는다. number: 계산을 보낼 때의 노선망 번호
+export function setEconomy(value, number = networkNumber) {
   economy = value;
+  economyNumber = number;
 }
 
 // 노선망과 인구로 월 수입과 운영비를 다시 계산한다
 export function updateEconomy() {
+  // 지금 노선망으로 바로 계산하므로 숫자는 지금 노선망 것이 된다
+  economyNumber = networkNumber;
   clearTrackMemory();
   const { stations, tracks, routes } = getState();
   const running = routes.filter((route) => route.trainCount > 0);

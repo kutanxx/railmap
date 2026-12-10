@@ -102,6 +102,8 @@ export function startApp(map, loadMessage) {
 
   // 도구 바꾸기 (도구 버튼, 숫자키 1~4)
   function chooseTool(toolId) {
+    // 역·경유점을 끄는 중이면 그만둔다 (도구를 바꿨는데 끌던 것이 마우스를 놓을 때 옮겨지지 않게)
+    cancelDrags();
     ui.tool = toolId;
     trainFollow.stop();
     ui.trackPanelOpen = false;
@@ -133,6 +135,9 @@ export function startApp(map, loadMessage) {
     const selected = ui.selected;
     if (!selected) return;
     select(null);
+    // 그리던 선로·고르던 노선이 지울 역을 붙잡고 있을 수 있다 (찾기·노선도로 그 역을 골라 지운 때). 되돌리기처럼 취소한다
+    trackTool.cancel();
+    routeTool.cancel();
     if (selected.type === 'station') removeStation(selected.id);
     if (selected.type === 'track') removeTrack(selected.id);
     if (selected.type === 'route') removeRoute(selected.id);
@@ -250,6 +255,8 @@ export function startApp(map, loadMessage) {
       monthsLeft:
         monthsOverDebtLimit > 0 && !bankrupt ? BANKRUPT_GRACE_MONTHS - monthsOverDebtLimit : null,
     });
+    // 노선도를 보는 중에 파산하면 노선도를 닫는다 (파산 창이 노선도 밑에 가려 보이지 않으므로)
+    if (bankrupt && diagram.isOpen()) diagram.close();
     bankruptDialog.show({ bankrupt, year, month, money });
     const monthKey = `${year}-${month}`;
     if (shownMonth !== null && monthKey !== shownMonth && getState().lastSettlement) {
@@ -331,6 +338,7 @@ export function startApp(map, loadMessage) {
     stationMover.cancel();
   };
   ctx.cancelDrags = cancelDrags;
+  ctx.isDragging = () => trackEditor.isDragging() || stationMover.isDragging();
 
   // 지도 레이어를 정한 순서대로 올린다 (map/gameLayers.js)
   addGameLayers(map, hasTerrain() ? terrainGrid() : null);
@@ -363,6 +371,8 @@ export function startApp(map, loadMessage) {
     // 통째로 바꾼 노선망은 이미 붐비던 노선마다 혼잡 경고를 한꺼번에 띄우지 않는다 (처음 불러올 때처럼 조용히)
     if (state.buildLog !== seenBuildLog) {
       quietCrowding = true;
+      // 불러온 게임의 날짜가 달라도 방금 정산한 것처럼 정산 숫자를 띄우지 않는다
+      shownMonth = null;
       // 따라가던 열차 번호가 새 노선망에서는 다른 열차일 수 있다
       trainFollow.stop();
     }

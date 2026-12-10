@@ -119,10 +119,23 @@ try {
   resetGame();
   loadMessage = { text: `저장된 게임을 읽지 못해 새로 시작해요: ${error.message}`, tone: 'bad' };
 }
-if (sharedProblem) {
-  loadMessage = { text: `역 주변 건물을 재지 못해 링크에 적힌 역 인구를 그대로 써요 (${sharedProblem})`, tone: 'warn' };
+loadMessage = withProblems(loadMessage, [
+  presetProblem && { text: `실제 노선망을 받지 못했어요: ${presetProblem}. 인터넷 연결을 확인해 주세요`, tone: 'bad' },
+  sharedProblem && { text: `역 주변 건물을 재지 못해 링크에 적힌 역 인구를 그대로 써요 (${sharedProblem})`, tone: 'warn' },
+]);
+
+// 불러온 결과 알림에 받기·재기 문제를 덧붙인다. 하나도 지우지 않고 중요한 것(빨강 → 주황 → 보통)부터 한 말풍선에 잇는다
+// (예전에는 문제 알림이 "저장 공간이 모자라 저장되지 않아요"·"저장을 읽지 못해 새로 시작해요"를 덮어써 안 보였다).
+// 문제가 있으면 "새 게임은 멈춘 채 시작" 안내(newGame)는 빼서, 튜토리얼이 떠도 문제 알림은 꼭 보이게 한다
+function withProblems(message, problems) {
+  const toneRank = { bad: 0, warn: 1, info: 2 };
+  const found = problems.filter(Boolean);
+  if (found.length === 0) return message;
+  // 같은 단계끼리는 불러오기 결과(저장 공간·망가진 저장)를 먼저
+  const list = message && !message.newGame ? [message, ...found] : found;
+  list.sort((a, b) => toneRank[a.tone] - toneRank[b.tone]);
+  return { text: list.map((item) => item.text).join('. '), tone: list[0].tone };
 }
-if (presetProblem) loadMessage = { text: `실제 노선망을 받지 못했어요: ${presetProblem}. 인터넷 연결을 확인해 주세요`, tone: 'bad' };
 
 // 지도를 못 불러오면 (인터넷이 끊김, 지도 서버 문제) 빈 화면 대신 이유와 [다시 시도]를 보여준다
 function showMapError(error) {

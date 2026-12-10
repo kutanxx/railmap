@@ -31,8 +31,19 @@ export function startRecording(map, overlay) {
   const scale = source.width / source.clientWidth;
   const font = getComputedStyle(document.body).fontFamily;
 
+  // 녹화 중에 창 크기가 바뀌어도 영상 크기는 그대로다: 지도 그림을 비율대로 줄이거나 늘려 가운데에 맞추고
+  // 남는 곳은 땅색으로 칠한다 (날짜 띠·출처는 영상의 같은 자리에)
+  const land = cssColor('land');
   const draw = () => {
-    g.drawImage(source, 0, 0);
+    if (source.width === canvas.width && source.height === canvas.height) g.drawImage(source, 0, 0);
+    else {
+      const fit = Math.min(canvas.width / source.width, canvas.height / source.height);
+      const width = source.width * fit;
+      const height = source.height * fit;
+      g.fillStyle = land;
+      g.fillRect(0, 0, canvas.width, canvas.height);
+      g.drawImage(source, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+    }
     drawOverlay(g, canvas, scale, font, overlay());
   };
   map.on('render', draw);

@@ -101,8 +101,11 @@ export function createDrawerCard({ notice, render, clearWork }) {
   const networkText = () => JSON.stringify(saveData().network);
 
   const focus = dialogFocus(element, document.getElementById('menu-button'));
+  // 꺼내는 중이면 다시 누른 것은 무시한다 (두 번 누르면 자동 보관이 둘 생기고 불러오기가 엇갈린다)
+  let takingOut = false;
+  // 꺼내는 중에는 닫지 않는다 (닫고 다른 일을 하는 사이에 노선망이 통째로 바뀌지 않게)
   const close = () => {
-    if (element.hidden) return;
+    if (element.hidden || takingOut) return;
     element.hidden = true;
     focus.closed();
   };
@@ -144,8 +147,6 @@ export function createDrawerCard({ notice, render, clearWork }) {
       .catch(failed);
   });
 
-  // 꺼내는 중이면 다시 누른 것은 무시한다 (두 번 누르면 자동 보관이 둘 생기고 불러오기가 엇갈린다)
-  let takingOut = false;
   async function takeOut(id) {
     if (takingOut) return;
     takingOut = true;
@@ -154,6 +155,7 @@ export function createDrawerCard({ notice, render, clearWork }) {
     } finally {
       takingOut = false;
     }
+    close();
   }
 
   async function takeOutNow(id) {
@@ -167,7 +169,6 @@ export function createDrawerCard({ notice, render, clearWork }) {
     clearWork();
     loadData(entry.data);
     keptNetwork = networkText();
-    close();
     render();
     notice(`서랍에서 "${entry.name}"을(를) 꺼냈어요`);
   }
@@ -176,6 +177,7 @@ export function createDrawerCard({ notice, render, clearWork }) {
   function card(entry) {
     const item = document.createElement('li');
     item.className = 'drawer-item';
+    item.dataset.id = entry.id;
     const picture = document.createElement('img');
     picture.className = 'drawer-picture';
     picture.alt = '';
@@ -241,8 +243,14 @@ export function createDrawerCard({ notice, render, clearWork }) {
       if (done) return;
       done = true;
       const next = input.value.trim();
-      if (save && next && next !== entry.name) renameInDrawer(entry.id, next).then(refresh).catch(failed);
-      else refresh().catch(failed);
+      // 목록을 다시 만든 뒤 초점을 그 카드의 [이름 바꾸기]로 돌려준다 (Tab이 창 안에서 계속 돌게)
+      const refocus = () =>
+        [...list.querySelectorAll('.drawer-item')]
+          .find((item) => item.dataset.id === String(entry.id))
+          ?.querySelector('.drawer-rename')
+          ?.focus();
+      const changed = save && next && next !== entry.name;
+      (changed ? renameInDrawer(entry.id, next).then(refresh) : refresh()).then(refocus).catch(failed);
     };
     input.addEventListener('keydown', (event) => {
       event.stopPropagation();

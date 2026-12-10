@@ -39,9 +39,12 @@ export function createTrainFollow({ map }) {
   let wheelTimer = null;
   // 지금 카메라를 옮기는 것이 따라가기 자신인지 (다른 코드가 옮기면 따라가기를 끝낸다)
   let ownMove = false;
+  // 이벤트에 followTrain 표시를 붙인다: jumpTo는 매 프레임 'moveend'를 내므로, 받는 쪽이 따라가기 움직임을 알아보고
+  // 일을 줄인다 (역 말풍선 자리는 FOLLOW_LABEL_ARRANGE_MS마다, 출구·물 읽기는 MAP_SETTLE_MAX_WAIT_MS마다,
+  // ui/mapView.js와 map/mapFeatures.js의 onMapDataSettled)
   const moveCamera = (options) => {
     ownMove = true;
-    map.jumpTo(options);
+    map.jumpTo(options, { followTrain: true });
     ownMove = false;
   };
 

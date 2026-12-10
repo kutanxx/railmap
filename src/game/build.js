@@ -309,8 +309,11 @@ export function buildAllPlannedTracks() {
   });
 }
 
-// 선로를 직선 또는 곡선으로 바꾼다. 빚 한도 안에서도 낼 수 없으면 바꾸지 않고 null
+// 선로를 직선 또는 곡선으로 바꾼다. 빚 한도 안에서도 낼 수 없으면 바꾸지 않고 null.
+// 이미 그 모양이면 아무것도 바꾸지 않고 선로를 그대로 돌려준다 (되돌리기 기록에 남아 다시 하기를 지우지 않게)
 export function setTrackCurve(id, curve) {
+  const current = findTrack(id);
+  if (current && Boolean(current.curve) === Boolean(curve)) return current;
   return change(null, () => {
     const track = findTrack(id);
     if (!track) return null;

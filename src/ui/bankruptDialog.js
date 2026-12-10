@@ -31,7 +31,10 @@ export function createBankruptDialog(element, { onReset, onImport }) {
   // state를 보고 파산했으면 창을 띄우고, 아니면 숨긴다
   function show({ bankrupt, year, month, money }) {
     const appearing = bankrupt && element.hidden;
+    const leaving = !bankrupt && !element.hidden;
     element.hidden = !bankrupt;
+    // 불러오기로 창이 닫히면 키보드 초점을 숨은 버튼에 두지 않는다
+    if (leaving) focus.closed();
     if (!bankrupt) return;
     if (appearing) focus.opened(element.querySelector('.bankrupt-reset'));
     text.textContent =

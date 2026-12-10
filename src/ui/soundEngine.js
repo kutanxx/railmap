@@ -10,8 +10,12 @@ const groups = {}; // 묶음별 음량 (event: 역·선로·개통·경적, trai
 let masterValue = 1;
 
 // 오디오를 처음 쓸 때 소리 길을 만든다. 결과: { context, groups }
+// 브라우저가 오디오를 잠재웠으면 (휴대폰에서 전화가 왔거나 다른 앱에 갔다 온 뒤) 깨운다
 export function audio() {
-  if (context) return { context, groups };
+  if (context) {
+    if (context.state === 'suspended') context.resume();
+    return { context, groups };
+  }
   context = new AudioContext();
   const compressor = context.createDynamicsCompressor();
   for (const [key, value] of Object.entries(SOUND_COMPRESSOR)) compressor[key].value = value;
