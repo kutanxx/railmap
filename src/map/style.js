@@ -36,7 +36,7 @@ export const CONTROL_ROOM_PALETTE = {
 };
 
 // 레이어의 칠할 곳(prop)에 팔레트 색(key)을 칠하고, 어떤 색인지 metadata에 적어 둔다 (관제실 모드로 바꿀 때 쓴다)
-export function usePalette(layer, paint, prop, key) {
+function usePalette(layer, paint, prop, key) {
   paint[prop] = PALETTE[key];
   layer.metadata = { ...layer.metadata, 'railmap:palette': { ...layer.metadata?.['railmap:palette'], [prop]: key } };
 }

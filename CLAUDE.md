@@ -225,7 +225,7 @@ tools/
                       n05.mjs (도쿄·오사카: 일본 국토수치정보 N05의 같은 노선 조각 중 가까운 것의 시작 해, 비상업 이용·출처 표기), wikidataOpenings.mjs (런던·파리·뉴욕·시카고)
 public/og-image.png   링크 미리보기 그림 (1200×630, 서울 노선망 + 제목 판). 데모 주소가 바뀌면 index.html의 그림 주소도 바꾼다
 public/thumbnails/    지도마다 작은 지도 그림 (OpenFreeMap 지도 조각을 게임 색으로 그린 SVG, 출처는 시작 화면에 적는다)
-docs/                 정리한 문서 (조사 보고서들, deploy.md: 웹 데모 올리는 법)
+docs/                 deploy.md: 웹 데모 올리는 법 (조사 보고서는 reports/에)
 .github/workflows/    deploy.yml: GitHub Pages에 웹 데모를 저절로 올리기
 reports/, research_notes/  조사 보고서 원본과 조사 메모
 reference/            참고 자료. 게임 코드에서 불러오지 않는다

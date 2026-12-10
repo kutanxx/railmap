@@ -171,10 +171,6 @@
 }
 
 /* 역 패널: 숫자 아래 작은 설명 */
-.panel-station-facts {
-  margin-top: 12px;
-}
-
 .panel-facts dd small {
   display: block;
   margin-top: 1px;

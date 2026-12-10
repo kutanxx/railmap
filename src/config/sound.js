@@ -1,7 +1,7 @@
-// 소리 숫자: 효과음·배경 음악·레일 덜컹 (ui/sounds.js, 설계 근거 docs/sound-research.md).
+// 소리 숫자: 효과음·배경 음악·레일 덜컹 (ui/sounds.js, 설계 근거 reports/레일맵 효과음 설계.md).
 // (src/config.js가 이 파일을 그대로 내보낸다)
 
-// ── 소리 (ui/sounds.js, 설계 근거 docs/sound-research.md) ──
+// ── 소리 (ui/sounds.js, 설계 근거 reports/레일맵 효과음 설계.md) ──
 // 효과음에 쓰는 음: C장조 5음 음계(도·레·미·솔·라). 반음으로 부딪치는 음이 없어서 소리가 겹쳐도 어울린다.
 // 새 소리를 만들 때도 이 음들만 쓴다 (Hz)
 export const SOUND_NOTES = {

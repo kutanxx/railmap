@@ -23,7 +23,7 @@ const COORD_SCALE = 1e5;
 // 좌표는 바로 앞 좌표와의 차이를 정수(COORD_SCALE배)로 적는다 (역들, 그다음 선로 경유점들 차례로).
 // 역·선로 id 대신 목록 순서를 쓴다 (노선은 번호가 배지에 보여서 그대로). 건물 칸·통계·이룬 목표·건물 면적은 뺀다.
 // 서울 실제 노선망(역 320곳) 링크가 약 2.5만 → 1.4만 글자로 줄었다
-export function compactShare() {
+function compactShare() {
   const { region, year, month, network } = saveData();
   const order = new Map(network.stations.map((station, i) => [station.id, i]));
   let last = [0, 0];

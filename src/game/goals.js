@@ -48,7 +48,7 @@ function currentValue(goal) {
 const targetOf = (goal) => (goal.kind === 'riders' ? goal.value * (getRegion().riderGoalScale ?? 1) : goal.value);
 
 // 목표의 이름: 종류와 값 ("routes:3"). 저장 파일에 이룬 목표를 이 이름으로 적는다
-export const goalKey = (goal) => `${goal.kind}:${goal.value}`;
+const goalKey = (goal) => `${goal.kind}:${goal.value}`;
 
 // 예전 저장 파일은 이룬 목표를 순서 번호로 적었다. 그때(2026-10-28 전)의 목표 순서로 이름을 찾는다
 const LEGACY_GOAL_KEYS = [

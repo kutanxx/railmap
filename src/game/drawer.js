@@ -8,7 +8,7 @@ const DB_NAME = 'railmap-drawer';
 const STORE = 'networks';
 
 // 서랍 칸 이름: 지도 + 일반 게임/샌드박스 ("seoul", "seoul-sandbox"). 샌드박스 노선망은 샌드박스에서만 꺼낸다
-export const drawerSlot = () => `${getRegion().id}${isSandbox() ? '-sandbox' : ''}`;
+const drawerSlot = () => `${getRegion().id}${isSandbox() ? '-sandbox' : ''}`;
 
 let opening = null;
 function database() {

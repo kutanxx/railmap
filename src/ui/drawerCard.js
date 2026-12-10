@@ -23,7 +23,7 @@ const PICTURE_H = 100;
 const CONFIRM_MS = 4000;
 
 // 노선망 모양 그림 (SVG 글): 땅색 바탕에 역과 역 사이를 곧은 선으로, 노선이 지나면 노선 색, 아니면 선로 색, 계획 선로는 주황
-export function networkPicture(network) {
+function networkPicture(network) {
   const coordOf = new Map(network.stations.map((station) => [station.id, station.coord]));
   const colorOf = new Map();
   for (const route of network.routes) {

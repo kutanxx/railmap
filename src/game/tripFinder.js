@@ -23,7 +23,7 @@ export function trackKm(track) {
 // 선로 하나를 역에서 역까지 달리는 데 걸리는 시간 (게임 초). 열차 종류(kind: 지하철·광역급행)마다 다르다.
 // 한 번 계산할 때마다 "선로|종류"별로 기억해 둔다
 const runSeconds = new Map();
-export function trackRunSeconds(track, kind = 'subway') {
+function trackRunSeconds(track, kind = 'subway') {
   const key = `${track.id}|${kindOf(kind)}`;
   if (!runSeconds.has(key)) runSeconds.set(key, buildRun(trackCoords(track), trainSpec(kind)).seconds);
   return runSeconds.get(key);

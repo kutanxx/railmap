@@ -6,7 +6,7 @@ import { REACH_BANDS, REACH_CIRCLE_POINTS } from '../config.js';
 import { METERS_PER_DEGREE_LAT, metersPerDegreeLng } from '../game/earth.js';
 
 // 시간대마다 칠할 색 (REACH_BANDS 순서: 10분, 20분, 30분). 역 카드 색 설명(styles/base.css의 --reach-…)과 같다
-export const REACH_COLORS = ['#A3BDD6', '#BDCFDF', '#D5DFE4'];
+const REACH_COLORS = ['#A3BDD6', '#BDCFDF', '#D5DFE4'];
 const layerId = (index) => `reach-${index}`;
 const sourceId = (index) => `reach-${index}`;
 const EMPTY = { type: 'FeatureCollection', features: [] };

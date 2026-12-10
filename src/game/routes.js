@@ -142,7 +142,7 @@ export function maxTrainCount(route) {
 }
 
 // 지도 전체 열차 수
-export const totalTrains = () => getState().routes.reduce((sum, route) => sum + route.trainCount, 0);
+const totalTrains = () => getState().routes.reduce((sum, route) => sum + route.trainCount, 0);
 
 // 이 노선의 열차 수 한도와 그 까닭: { max, reason: 'headway'(노선 하나의 한도) | 'total'(지도 전체 한도 MAX_TRAINS_TOTAL) }
 // 예전 저장이 이미 지도 전체 한도를 넘었으면 지금 열차 수까지만 (줄이지는 않는다)

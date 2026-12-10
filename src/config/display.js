@@ -65,7 +65,7 @@ export const PASSAGE_WIDTH_M = 4;
 // 이 줌부터 출구가 작은 노란 점으로, EXIT_LABEL_ZOOM부터 통로와 번호 배지로 보인다
 export const EXIT_DOT_ZOOM = 15;
 export const EXIT_LABEL_ZOOM = 16;
-// 나라마다 출구 이름 붙이는 방식 (ui/exitNames.js, 근거: docs/station-exit-research.md). 지도의 나라는 regions.js의 country
+// 나라마다 출구 이름 붙이는 방식 (ui/exitNames.js, 근거: reports/지도 속 역 출구와 통로 표시.md). 지도의 나라는 regions.js의 country
 // 'seoul' 숫자 (상행 오른쪽 앞이 1번, 시계 방향), 'tokyo' 글자+숫자 (노선 묶음마다 A, B … 안에서 1, 2 …),
 // 'street' 거리 이름 (런던 "Way out"처럼 출구가 나가는 길 이름), 'none' 이름 없음 (뉴욕처럼 노란 점만)
 export const EXIT_NAMING = { kr: 'seoul', jp: 'tokyo', us: 'none', uk: 'street', fr: 'seoul' };

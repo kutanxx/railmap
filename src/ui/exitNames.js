@@ -1,4 +1,4 @@
-// 출구 이름 붙이기. 나라마다 출구를 부르는 방식이 달라서 방식별로 따로 둔다 (근거: docs/station-exit-research.md).
+// 출구 이름 붙이기. 나라마다 출구를 부르는 방식이 달라서 방식별로 따로 둔다 (근거: reports/지도 속 역 출구와 통로 표시.md).
 // 지도의 나라(regions.js의 country)마다 어떤 방식을 쓸지는 config.js의 EXIT_NAMING에 있다.
 // 다른 방식을 더하려면 STYLES에 함수를 하나 더하고 EXIT_NAMING에서 그 이름을 쓰면 된다.
 import { EXIT_NAMING } from '../config.js';

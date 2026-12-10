@@ -13,7 +13,7 @@ export function setCapsuleOutline(color) {
 const SCALE = 2; // 선명하게 2배로 그린다
 
 // 노선 색 목록으로 등록할 그림 이름. selected면 노란 바깥 테두리가 있는 그림
-export function capsuleImageName(colors, selected) {
+function capsuleImageName(colors, selected) {
   return `station-capsule${selected ? '-selected' : ''}:${outlineColor}:${colors.join(',')}`;
 }
 
