@@ -1,5 +1,5 @@
 // 기본 지도 스타일(OpenFreeMap positron)을 받아와서
-// CLAUDE.md 아트 규칙의 베이지 팔레트로 색을 바꾼다.
+// docs/rules/art.md 아트 규칙의 베이지 팔레트로 색을 바꾼다.
 // 레이어마다 어떤 팔레트 색을 쓰는지 적어 두어서(metadata 'railmap:palette'), 관제실 모드에서
 // 다른 팔레트(CONTROL_ROOM_PALETTE)로 한꺼번에 바꿀 수 있다 (map/theme.js).
 

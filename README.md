@@ -55,8 +55,8 @@ npm run dev
 
 - 순수 JavaScript + [Vite](https://vite.dev/), 지도는 [MapLibre GL JS](https://maplibre.org/), 거리·선 계산은 [Turf.js](https://turfjs.org/)
 - 소리와 배경 음악은 파일 없이 Web Audio로 직접 만들어요
-- 코드 구조, 아트 규칙, 게임 규칙은 [CLAUDE.md](CLAUDE.md)에 정리돼 있어요
-- 프로그래밍을 배우지 않은 주인이 방향을 정하고, AI(Claude)가 코드를 쓰는 방식으로 만들었어요
+- 코드 구조, 아트 규칙, 게임 규칙은 [AGENTS.md](AGENTS.md)와 [docs/rules/](docs/rules/)에 정리돼 있어요
+- 프로그래밍을 배우지 않은 주인이 방향을 정하고, AI(Claude)가 코드를 쓰는 방식으로 만들었어요. 안내서는 Codex·Cursor·Gemini CLI·로컬 모델 같은 다른 AI 도구도 읽을 수 있어요 ([docs/ai-tools.md](docs/ai-tools.md))
 
 ## 지도 자료 출처
 
